@@ -1,0 +1,9 @@
+========================================
+ Feature Normalization Report
+========================================
+
+Dataset Shape: (3357, 26)
+Feature Count: 20
+Scaler Type: StandardScaler
+Normalized Feature Mean: -0.0
+Normalized Feature Std: 1.0001

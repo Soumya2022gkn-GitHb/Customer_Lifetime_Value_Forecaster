@@ -1,0 +1,13 @@
+========================================
+ Customer Lifetime Value Dataset Report
+========================================
+
+Dataset Shape: (767369, 9)
+
+Unique Customers: 5860
+Total Revenue: 16956900.95
+Average Order Value: 22.1
+Duplicate Rows: 0
+Invalid Quantity Rows: 0
+Invalid UnitPrice Rows: 0
+Date Range: 2009-12-01 07:45:00 to 2011-12-04 13:15:00

@@ -1,0 +1,12 @@
+========================================
+ Random Forest Training Report
+========================================
+
+Training Samples: 2685
+Testing Samples: 672
+Feature Count: 21
+
+Mean Absolute Error: 0.1349
+Mean Squared Error: 0.0905
+Root Mean Squared Error: 0.3008
+R² Score: 0.9839

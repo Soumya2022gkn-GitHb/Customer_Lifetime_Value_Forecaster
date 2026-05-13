@@ -1,0 +1,9 @@
+========================================
+ Final CLV Dataset Report
+========================================
+
+Dataset Shape: (3357, 26)
+Total Customers: 3357
+Average Future CLV: 495.83
+Maximum Future CLV: 40977.12
+High Value Customers: 840

@@ -1,0 +1,8 @@
+========================================
+ Behavior Feature Engineering Report
+========================================
+
+Dataset Shape: (3357, 21)
+Total Customers: 3357
+Average Spending Std: 6.65
+Average Purchase Interval: 1.59

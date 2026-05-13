@@ -1,0 +1,12 @@
+========================================
+ XGBoost Training Report
+========================================
+
+Training Samples: 2685
+Testing Samples: 672
+Feature Count: 21
+
+Mean Absolute Error: 0.1544
+Mean Squared Error: 0.0888
+Root Mean Squared Error: 0.298
+R² Score: 0.9842

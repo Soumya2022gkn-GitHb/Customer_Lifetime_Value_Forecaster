@@ -1,0 +1,8 @@
+========================================
+ RFM Feature Engineering Report
+========================================
+
+Total Customers: 3357
+Average Recency: 50.31
+Average Frequency: 2.85
+Average Monetary: 771.33

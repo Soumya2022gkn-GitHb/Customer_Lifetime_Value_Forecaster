@@ -1,0 +1,9 @@
+========================================
+ Prediction Window Report
+========================================
+
+Prediction Start: 2011-09-04 13:15:00
+Prediction End: 2011-12-04 13:15:00
+Unique Customers: 2777
+Total Transactions: 142534
+Total Revenue: 1664494.47
