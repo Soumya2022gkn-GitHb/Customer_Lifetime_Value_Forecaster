@@ -1,4 +1,4 @@
-feature,importance
+Feature,Importance
 is_high_value_customer,0.4934298
 recency,0.3768978
 log_monetary,0.04099163

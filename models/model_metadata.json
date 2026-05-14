@@ -1,0 +1,14 @@
+{
+    "project_name": "Customer Lifetime Value (CLV) Forecaster",
+    "created_at": "20260514_201013",
+    "models": {
+        "random_forest_model": "random_forest_clv_model.pkl",
+        "xgboost_model": "xgboost_clv_model.pkl",
+        "feature_scaler": "feature_scaler.pkl"
+    },
+    "backup_models": {
+        "random_forest_backup": "random_forest_clv_model_20260514_201013.pkl",
+        "xgboost_backup": "xgboost_clv_model_20260514_201013.pkl",
+        "scaler_backup": "feature_scaler_20260514_201013.pkl"
+    }
+}

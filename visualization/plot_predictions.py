@@ -1,0 +1,696 @@
+# =========================================================
+# File: visualization/plot_predictions.py
+# Project: customer_lifetime_value_forecaster
+# =========================================================
+
+from pathlib import Path
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import joblib
+
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+
+# =========================================================
+# Import XGBoost
+# =========================================================
+
+try:
+
+    import xgboost
+
+except ImportError:
+
+    print("\n========================================")
+    print(" XGBoost Not Installed ")
+    print("========================================")
+
+    print("\nInstall xgboost using:")
+
+    print("\npip install xgboost")
+
+    raise SystemExit
+
+
+# =========================================================
+# Define Project Paths
+# =========================================================
+
+CURRENT_FILE = Path(__file__).resolve()
+
+PROJECT_ROOT = CURRENT_FILE.parent.parent
+
+MODEL_DIR = (
+
+    PROJECT_ROOT
+    / "models"
+)
+
+PROCESSED_DATA_DIR = (
+
+    PROJECT_ROOT
+    / "dataset"
+    / "processed"
+)
+
+GRAPH_DIR = (
+
+    PROJECT_ROOT
+    / "graphs"
+)
+
+INPUT_FILE = (
+
+    PROCESSED_DATA_DIR
+    / "normalized_clv_dataset.csv"
+)
+
+MODEL_FILE = (
+
+    MODEL_DIR
+    / "xgboost_clv_model.pkl"
+)
+
+
+# =========================================================
+# Create Graph Directory
+# =========================================================
+
+GRAPH_DIR.mkdir(
+
+    parents=True,
+
+    exist_ok=True
+)
+
+
+# =========================================================
+# Configuration
+# =========================================================
+
+TEST_SIZE = 0.2
+
+RANDOM_STATE = 42
+
+
+# =========================================================
+# Start Prediction Visualization
+# =========================================================
+
+print("\n========================================")
+print(" CLV Prediction Visualization ")
+print("========================================")
+
+
+# =========================================================
+# Validate Required Files
+# =========================================================
+
+required_files = [
+
+    INPUT_FILE,
+
+    MODEL_FILE
+]
+
+missing_files = [
+
+    file.name
+    for file in required_files
+    if not file.exists()
+]
+
+if missing_files:
+
+    print("\nERROR: Missing Required Files")
+
+    for file in missing_files:
+
+        print(f"- {file}")
+
+    print("\nRun training scripts first.")
+
+    raise SystemExit
+
+
+# =========================================================
+# Load Dataset
+# =========================================================
+
+try:
+
+    df = pd.read_csv(
+
+        INPUT_FILE
+    )
+
+except Exception as error:
+
+    print("\nERROR while loading dataset:")
+    print(error)
+
+    raise SystemExit
+
+
+# =========================================================
+# Dataset Overview
+# =========================================================
+
+print("\n========================================")
+print(" Dataset Overview ")
+print("========================================")
+
+print(f"\nDataset Shape:")
+print(df.shape)
+
+
+# =========================================================
+# Define Features and Target
+# =========================================================
+
+TARGET_COLUMN = "log_future_clv"
+
+EXCLUDED_COLUMNS = [
+
+    "CustomerID",
+
+    "future_clv",
+
+    "log_future_clv",
+
+    "clv_segment",
+
+    "clv_segment_encoded"
+]
+
+feature_columns = [
+
+    column
+    for column in df.columns
+    if column not in EXCLUDED_COLUMNS
+]
+
+
+X = df[feature_columns]
+
+y = df[TARGET_COLUMN]
+
+
+# =========================================================
+# Clean Dataset
+# =========================================================
+
+X.replace(
+
+    [np.inf, -np.inf],
+
+    np.nan,
+
+    inplace=True
+)
+
+X.fillna(
+
+    0,
+
+    inplace=True
+)
+
+
+# =========================================================
+# Train-Test Split
+# =========================================================
+
+X_train, X_test, y_train, y_test = train_test_split(
+
+    X,
+    y,
+
+    test_size=TEST_SIZE,
+
+    random_state=RANDOM_STATE
+)
+
+
+# =========================================================
+# Load Model
+# =========================================================
+
+print("\n========================================")
+print(" Loading XGBoost Model ")
+print("========================================")
+
+try:
+
+    model = joblib.load(
+
+        MODEL_FILE
+    )
+
+    print("\nModel loaded successfully.")
+
+except Exception as error:
+
+    print("\nERROR while loading model:")
+    print(error)
+
+    raise SystemExit
+
+
+# =========================================================
+# Generate Predictions
+# =========================================================
+
+print("\n========================================")
+print(" Generating Predictions ")
+print("========================================")
+
+predictions = model.predict(
+
+    X_test
+)
+
+
+# =========================================================
+# Calculate Metrics
+# =========================================================
+
+mae = mean_absolute_error(
+
+    y_test,
+
+    predictions
+)
+
+mse = mean_squared_error(
+
+    y_test,
+
+    predictions
+)
+
+rmse = np.sqrt(mse)
+
+r2 = r2_score(
+
+    y_test,
+
+    predictions
+)
+
+
+# =========================================================
+# Create Prediction DataFrame
+# =========================================================
+
+prediction_df = pd.DataFrame({
+
+    "Actual_CLV": y_test.values,
+
+    "Predicted_CLV": predictions
+})
+
+prediction_df["Residual_Error"] = (
+
+    prediction_df["Actual_CLV"]
+    -
+    prediction_df["Predicted_CLV"]
+)
+
+
+# =========================================================
+# Save Prediction Results
+# =========================================================
+
+PREDICTION_FILE = (
+
+    PROCESSED_DATA_DIR
+    / "prediction_results.csv"
+)
+
+prediction_df.to_csv(
+
+    PREDICTION_FILE,
+
+    index=False
+)
+
+
+# =========================================================
+# Plot Actual vs Predicted
+# =========================================================
+
+print("\n========================================")
+print(" Plotting Actual vs Predicted ")
+print("========================================")
+
+plt.figure(
+
+    figsize=(8, 8)
+)
+
+sns.scatterplot(
+
+    x=prediction_df["Actual_CLV"],
+
+    y=prediction_df["Predicted_CLV"]
+)
+
+plt.xlabel(
+
+    "Actual CLV"
+)
+
+plt.ylabel(
+
+    "Predicted CLV"
+)
+
+plt.title(
+
+    "Actual vs Predicted CLV"
+)
+
+ACTUAL_PRED_GRAPH = (
+
+    GRAPH_DIR
+    / "actual_vs_predicted.png"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+
+    ACTUAL_PRED_GRAPH
+)
+
+plt.close()
+
+
+# =========================================================
+# Plot Residual Errors
+# =========================================================
+
+print("\n========================================")
+print(" Plotting Residual Errors ")
+print("========================================")
+
+plt.figure(
+
+    figsize=(10, 6)
+)
+
+sns.scatterplot(
+
+    x=prediction_df["Predicted_CLV"],
+
+    y=prediction_df["Residual_Error"]
+)
+
+plt.axhline(
+
+    y=0,
+
+    linestyle="--"
+)
+
+plt.xlabel(
+
+    "Predicted CLV"
+)
+
+plt.ylabel(
+
+    "Residual Error"
+)
+
+plt.title(
+
+    "Residual Error Plot"
+)
+
+RESIDUAL_GRAPH = (
+
+    GRAPH_DIR
+    / "prediction_residuals.png"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+
+    RESIDUAL_GRAPH
+)
+
+plt.close()
+
+
+# =========================================================
+# Plot Prediction Distribution
+# =========================================================
+
+print("\n========================================")
+print(" Plotting Prediction Distribution ")
+print("========================================")
+
+plt.figure(
+
+    figsize=(10, 6)
+)
+
+sns.histplot(
+
+    prediction_df["Predicted_CLV"],
+
+    bins=40,
+
+    kde=True
+)
+
+plt.xlabel(
+
+    "Predicted CLV"
+)
+
+plt.ylabel(
+
+    "Frequency"
+)
+
+plt.title(
+
+    "Predicted CLV Distribution"
+)
+
+PRED_DIST_GRAPH = (
+
+    GRAPH_DIR
+    / "predicted_clv_distribution.png"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+
+    PRED_DIST_GRAPH
+)
+
+plt.close()
+
+
+# =========================================================
+# Plot Actual vs Predicted Line
+# =========================================================
+
+print("\n========================================")
+print(" Plotting Prediction Comparison ")
+print("========================================")
+
+sample_df = prediction_df.head(100)
+
+plt.figure(
+
+    figsize=(14, 6)
+)
+
+plt.plot(
+
+    sample_df["Actual_CLV"].values,
+
+    label="Actual"
+)
+
+plt.plot(
+
+    sample_df["Predicted_CLV"].values,
+
+    label="Predicted"
+)
+
+plt.xlabel(
+
+    "Sample Index"
+)
+
+plt.ylabel(
+
+    "CLV"
+)
+
+plt.title(
+
+    "Actual vs Predicted CLV Comparison"
+)
+
+plt.legend()
+
+LINE_GRAPH = (
+
+    GRAPH_DIR
+    / "prediction_comparison_lineplot.png"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+
+    LINE_GRAPH
+)
+
+plt.close()
+
+
+# =========================================================
+# Print Evaluation Metrics
+# =========================================================
+
+print("\n========================================")
+print(" Prediction Metrics ")
+print("========================================")
+
+print(f"\nMean Absolute Error:")
+print(round(mae, 4))
+
+print(f"\nMean Squared Error:")
+print(round(mse, 4))
+
+print(f"\nRoot Mean Squared Error:")
+print(round(rmse, 4))
+
+print(f"\nR² Score:")
+print(round(r2, 4))
+
+
+# =========================================================
+# Save Visualization Report
+# =========================================================
+
+REPORT_FILE = (
+
+    PROCESSED_DATA_DIR
+    / "prediction_visualization_report.txt"
+)
+
+with open(REPORT_FILE, "w") as file:
+
+    file.write(
+        "========================================\n"
+    )
+
+    file.write(
+        " Prediction Visualization Report\n"
+    )
+
+    file.write(
+        "========================================\n\n"
+    )
+
+    file.write(
+        f"Mean Absolute Error: "
+        f"{round(mae, 4)}\n"
+    )
+
+    file.write(
+        f"Mean Squared Error: "
+        f"{round(mse, 4)}\n"
+    )
+
+    file.write(
+        f"Root Mean Squared Error: "
+        f"{round(rmse, 4)}\n"
+    )
+
+    file.write(
+        f"R² Score: "
+        f"{round(r2, 4)}\n"
+    )
+
+
+# =========================================================
+# Verify Generated Files
+# =========================================================
+
+verification_files = [
+
+    PREDICTION_FILE,
+
+    ACTUAL_PRED_GRAPH,
+
+    RESIDUAL_GRAPH,
+
+    PRED_DIST_GRAPH,
+
+    LINE_GRAPH,
+
+    REPORT_FILE
+]
+
+print("\n========================================")
+print(" Verifying Generated Files ")
+print("========================================")
+
+for file in verification_files:
+
+    if file.exists():
+
+        print(f"\nVerified: {file.name}")
+
+    else:
+
+        print(f"\nERROR: Missing File -> {file.name}")
+
+
+# =========================================================
+# Completion Message
+# =========================================================
+
+print("\n========================================")
+print(" Prediction Visualization Completed ")
+print("========================================")
+
+print("\nGenerated Files:")
+
+print("- dataset/processed/prediction_results.csv")
+
+print("- dataset/processed/prediction_visualization_report.txt")
+
+print("- graphs/actual_vs_predicted.png")
+
+print("- graphs/prediction_residuals.png")
+
+print("- graphs/predicted_clv_distribution.png")
+
+print("- graphs/prediction_comparison_lineplot.png")
+
+print("\nNext Step:")
+
+print("python app/app.py")
+
+print("\nPipeline Completed Successfully!")

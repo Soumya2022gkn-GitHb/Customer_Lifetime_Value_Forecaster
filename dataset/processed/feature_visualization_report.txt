@@ -1,0 +1,22 @@
+========================================
+ Feature Importance Visualization Report
+========================================
+
+Top Combined Features:
+
+                   Feature  Importance_RF  Importance_XGB  Average_Importance
+                   recency       0.850031        0.376898            0.613464
+    is_high_value_customer       0.079723        0.493430            0.286576
+              log_monetary       0.027137        0.040992            0.034064
+                  monetary       0.028264        0.036360            0.032312
+             log_frequency       0.000251        0.011678            0.005964
+      customer_tenure_days       0.005045        0.006275            0.005660
+           unique_products       0.001100        0.006696            0.003898
+avg_purchase_interval_days       0.002604        0.004003            0.003304
+            total_quantity       0.001556        0.004488            0.003022
+           min_order_value       0.000793        0.003058            0.001926
+           max_order_value       0.000303        0.003188            0.001745
+           avg_order_value       0.000415        0.002304            0.001359
+              spending_std       0.000427        0.002232            0.001330
+                 frequency       0.000264        0.001902            0.001083
+       log_avg_order_value       0.000377        0.001786            0.001081

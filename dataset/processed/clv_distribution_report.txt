@@ -1,0 +1,18 @@
+========================================
+ CLV Distribution Report
+========================================
+
+Dataset Shape: (3357, 26)
+
+Average CLV: 495.83
+Median CLV: 288.91
+Maximum CLV: 40977.12
+Minimum CLV: 0.0
+
+CLV Segment Counts:
+
+clv_segment
+Low        840
+Premium    839
+High       839
+Medium     839
